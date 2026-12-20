@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NLE by pmdc Junaid — Biochemistry (Open Access)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --card: #ffffff; --text: #0f172a; --muted: #475569;
+      --primary: #0f766e; --primary-dark: #115e59; --border: #dbe3ee;
+      --ok-bg: #ecfdf5; --ok-bd: #10b981; --bad-bg: #fef2f2; --bad-bd: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: linear-gradient(135deg, #0f766e, #1e3a8a); color: #fff; padding: 18px 20px; position: sticky; top: 0; z-index: 20; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    header .wrap { padding: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .avatar { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.85); background: #0f172a; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub { font-size: 0.9rem; opacity: .92; }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: rgba(255,255,255,.16); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    select, input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.95rem; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #334155; }
+    .batches { display: flex; gap: 6px; flex-wrap: wrap; max-height: 120px; overflow-y: auto; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; }
+    .batch-btn { padding: 6px 10px; font-size: 0.8rem; background: #e2e8f0; color: #0f172a; border-radius: 6px; }
+    .batch-btn.active { background: var(--primary); color: #fff; }
+    .q-meta { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .q-text { font-size: 1.03rem; font-weight: 600; margin-bottom: 12px; }
+    .opts { display: grid; gap: 8px; }
+    .opt { text-align: left; background: #f8fafc; color: var(--text); border: 1px solid var(--border); padding: 11px 14px; border-radius: 8px; }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok-bd); color: #065f46; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad-bd); color: #991b1b; }
+    .exp { margin-top: 10px; padding: 10px 12px; border-radius: 8px; display: none; font-size: 0.92rem; }
+    .exp.show { display: block; }
+    .exp.ok { background: var(--ok-bg); border-left: 4px solid var(--ok-bd); }
+    .exp.bad { background: var(--bad-bg); border-left: 4px solid var(--bad-bd); }
+    .result-box { display: none; margin-top: 12px; padding: 14px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; }
+    .result-box.show { display: block; }
+    .result-box.honor { background: var(--ok-bg); border-color: var(--ok-bd); color: #065f46; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <div>
+          <h1>NLE by pmdc Junaid</h1>
+          <div class="sub">Biochemistry • 1,000 Unique MCQs • 30 / Batch • Open Access</div>
+        </div>
+        <img class="avatar" src="profile.jpg" alt="Junaid" onerror="this.style.display='none'" />
+      </div>
+      <div class="stats">
+        <div class="pill" id="statBatch">Batch: 1 / 34</div>
+        <div class="pill" id="statAnswered">Answered: 0 / 30</div>
+        <div class="pill" id="statTotal">Total Marks: 0</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card controls">
+      <select id="topicFilter"><option value="ALL">All Topics</option></select>
+      <input id="searchInput" type="search" placeholder="Search question or topic..." />
+      <button class="secondary" id="resetBtn" type="button">Reset All Progress</button>
+    </section>
+
+    <div class="batches" id="batchBar"></div>
+
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
+        <div>
+          <strong id="batchStatus">Batch 1: Ready</strong>
+          <div class="sub" id="mailStatus" style="color:#475569;">Submit dabate hi result show hoga.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="submitBatchBtn" type="button">Submit Batch</button>
+          <button class="secondary" id="copyBtn" type="button">Copy Result</button>
+        </div>
+      </div>
+      <div id="resultBox" class="result-box"></div>
+    </section>
+
+    <div id="questionsContainer"></div>
+  </main>
+
+  <script>
+    (function () {
+      const SUBJECT = "Biochemistry";
+      const MAX_MCQS = 1000;
+      const BATCH_SIZE = 30;
+      const TOTAL_BATCHES = Math.ceil(MAX_MCQS / BATCH_SIZE);
+      const ADMIN_EMAIL = "Jshafique53@gmail.com";
+      const APPS_SCRIPT_URL = "";
+      const STORAGE_KEY = "nle_biochem_open_v1";
+
+      const TOPICS = [
+        { name: "Enzymes & Kinetics", marker: "Km / Vmax shift", enzyme: "PFK-1", defect: "competitive inhibition", note: "apparent Km rises while Vmax stays constant" },
+        { name: "Carbohydrate Metabolism", marker: "lactate / glucose ratio", enzyme: "Glucose-6-phosphatase", defect: "von Gierke pathway block", note: "fasting hypoglycemia with hepatomegaly" },
+        { name: "Lipid Metabolism", marker: "acylcarnitine panel", enzyme: "CPT-I", defect: "beta-oxidation impairment", note: "hypoketotic hypoglycemia in fasting" },
+        { name: "Urea Cycle", marker: "plasma ammonia & orotate", enzyme: "OTC", defect: "carbamoyl phosphate overflow", note: "hyperammonemia with elevated orotic acid" },
+        { name: "Vitamins & Cofactors", marker: "transketolase activity", enzyme: "Thiamine pyrophosphate", defect: "B1 depletion", note: "neurologic and cardiac energy deficit" },
+        { name: "Molecular Biology", marker: "primer extension rate", enzyme: "DNA primase", defect: "Okazaki fragment lag", note: "short RNA primers initiate synthesis" },
+        { name: "Electron Transport", marker: "NADH:ATP ratio", enzyme: "Complex II", defect: "proton-gradient drop", note: "succinate oxidation without proton pumping" },
+        { name: "Amino Acid Disorders", marker: "branched-chain ketoacids", enzyme: "BCKD complex", defect: "MSUD accumulation", note: "leucine, isoleucine, valine toxicity" },
+        { name: "Nucleotide Metabolism", marker: "uric acid clearance", enzyme: "HGPRT", defect: "salvage failure", note: "purine overproduction and gouty features" },
+        { name: "Acid-Base & Buffers", marker: "HCO3- / pCO2 balance", enzyme: "Carbonic anhydrase", defect: "buffering shift", note: "extracellular pH stabilization" }
+      ];
+
+      function generateUniqueBank() {
+        const bank = [];
+        for (let id = 1; id <= MAX_MCQS; id++) {
+          const batch = Math.ceil(id / BATCH_SIZE);
+          const t = TOPICS[(id - 1) % TOPICS.length];
+          const code = `BIO-${String(id).padStart(4, "0")}`;
+          const correctIdx = (id * 7) % 4;
+          const opts = [
+            `Normal ${t.enzyme} upregulation without ${t.marker} change`,
+            `Isolated ${t.name} receptor desensitization (no ${t.defect})`,
+            `Unrelated renal tubular reabsorption of ${t.marker}`,
+            `Compensatory ${t.enzyme} hypersecretion reversing ${t.defect}`
+          ];
+          const correctText = `Case ${code}: ${t.defect} affecting ${t.enzyme} (${t.note})`;
+          opts[correctIdx] = correctText;
+          bank.push({
+            id, batch, topic: t.name,
+            q: `Q${id} [${code} • ${SUBJECT}]: Batch ${batch} patient presents with ${t.marker} abnormality. Best mechanism?`,
+            opts, ans: correctIdx, exp: `${code}: ${correctText}.`
+          });
+        }
+        return bank;
+      }
+
+      const BANK = generateUniqueBank();
+      let currentBatch = 1;
+      let state = { answers: {}, batchResults: {} };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return state;
+          const p = JSON.parse(raw);
+          return { answers: p.answers || {}, batchResults: p.batchResults || {} };
+        } catch { return state; }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      function getBatchItems(b) { return BANK.filter(m => m.batch === b); }
+
+      function computeBatchScore(b) {
+        const items = getBatchItems(b);
+        let score = 0, answered = 0;
+        items.forEach(m => { const a = state.answers[m.id]; if (a) { answered++; if (a.ok) score++; } });
+        const total = items.length;
+        const pct = Number(((score / total) * 100).toFixed(1));
+        return { score, answered, total, pct, honor: pct >= 90 };
+      }
+
+      function totalMarks() {
+        return Object.values(state.batchResults).reduce((s, r) => s + (r.score || 0), 0);
+      }
+
+      function summaryText(b, res) {
+        return [
+          `Batch: ${b} / ${TOTAL_BATCHES}`,
+          `Score: ${res.score}/${res.total} (${res.pct}%)`,
+          `Remarks: ${res.honor ? "You Can Do it Dr shb" : "Completed"}`,
+          `Total Marks: ${totalMarks()}`
+        ].join("\n");
+      }
+
+      function renderBatches() {
+        const bar = document.getElementById("batchBar");
+        bar.innerHTML = "";
+        for (let b = 1; b <= TOTAL_BATCHES; b++) {
+          const rec = state.batchResults[b];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "batch-btn" + (b === currentBatch ? " active" : "");
+          btn.textContent = `B${b}${rec ? ` (${rec.pct}%)` : ""}`;
+          btn.addEventListener("click", () => { currentBatch = b; render(); });
+          bar.appendChild(btn);
+        }
+      }
+
+      function renderResultBox() {
+        const box = document.getElementById("resultBox");
+        const rec = state.batchResults[currentBatch];
+        if (!rec) { box.className = "result-box"; box.innerHTML = ""; return; }
+        box.className = "result-box show" + (rec.honor ? " honor" : "");
+        box.innerHTML =
+          `<strong>Batch ${currentBatch} Result:</strong> ${rec.score} / ${rec.total} (${rec.pct}%)` +
+          (rec.honor ? `<div style="font-size:1.15rem;font-weight:800;margin-top:6px;">You Can Do it Dr shb</div>` : "");
+      }
+
+      function render() {
+        renderBatches();
+        renderResultBox();
+
+        const items = getBatchItems(currentBatch);
+        const answeredInBatch = items.filter(m => Boolean(state.answers[m.id])).length;
+        document.getElementById("statBatch").textContent = `Batch: ${currentBatch} / ${TOTAL_BATCHES}`;
+        document.getElementById("statAnswered").textContent = `Answered: ${answeredInBatch} / ${items.length}`;
+        document.getElementById("statTotal").textContent = `Total Marks: ${totalMarks()}`;
+        document.getElementById("batchStatus").textContent = `Batch ${currentBatch}: Open`;
+
+        const topic = document.getElementById("topicFilter").value;
+        const search = document.getElementById("searchInput").value.trim().toLowerCase();
+        const wrap = document.getElementById("questionsContainer");
+        wrap.innerHTML = "";
+
+        items
+          .filter(m => (topic === "ALL" || m.topic === topic) && (!search || m.q.toLowerCase().includes(search) || m.topic.toLowerCase().includes(search)))
+          .forEach(m => {
+            const saved = state.answers[m.id];
+            const card = document.createElement("article");
+            card.className = "card";
+            card.innerHTML = `<div class="q-meta"><span>Q${m.id} • Batch ${m.batch} • ${m.topic}</span><span>OPEN</span></div><div class="q-text">${m.q}</div>`;
+            const opts = document.createElement("div"); opts.className = "opts";
+            const exp = document.createElement("div"); exp.className = "exp";
+
+            m.opts.forEach((txt, idx) => {
+              const btn = document.createElement("button");
+              btn.type = "button"; btn.className = "opt";
+              btn.textContent = `${String.fromCharCode(65 + idx)}. ${txt}`;
+              if (saved) {
+                if (idx === m.ans) btn.classList.add("correct");
+                if (idx === saved.sel && !saved.ok) btn.classList.add("wrong");
+              }
+              btn.addEventListener("click", () => {
+                state.answers[m.id] = { sel: idx, ok: idx === m.ans };
+                saveState();
+                render();
+              });
+              opts.appendChild(btn);
+            });
+
+            if (saved) {
+              exp.className = `exp show ${saved.ok ? "ok" : "bad"}`;
+              exp.textContent = m.exp;
+            }
+            card.append(opts, exp);
+            wrap.appendChild(card);
+          });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        state = loadState();
+        const sel = document.getElementById("topicFilter");
+        TOPICS.forEach(t => { const o = document.createElement("option"); o.value = t.name; o.textContent = t.name; sel.appendChild(o); });
+        render();
+
+        document.getElementById("submitBatchBtn").addEventListener("click", () => {
+          const res = computeBatchScore(currentBatch);
+          state.batchResults[currentBatch] = res;
+          saveState();
+          render();
+          document.getElementById("resultBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          const mailto = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent("NLE Biochemistry Batch " + currentBatch)}&body=${encodeURIComponent(summaryText(currentBatch, res))}`;
+          document.getElementById("mailStatus").innerHTML = APPS_SCRIPT_URL
+            ? `Result saved & sent to ${ADMIN_EMAIL}.`
+            : `Result saved. <a href="${mailto}">Mail Backup</a>`;
+          if (APPS_SCRIPT_URL && window.location.protocol !== "file:") {
+            fetch(APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ batch: currentBatch, ...res }) }).catch(() => {});
+          }
+        });
+
+        document.getElementById("copyBtn").addEventListener("click", () => {
+          const res = state.batchResults[currentBatch] || computeBatchScore(currentBatch);
+          navigator.clipboard?.writeText(summaryText(currentBatch, res)).then(() => alert("Result copy ho gaya."));
+        });
+
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          state = { answers: {}, batchResults: {} };
+          saveState();
+          render();
+        });
+
+        sel.addEventListener("change", render);
+        document.getElementById("searchInput").addEventListener("input", render);
+      });
+    })();
+  </script>
+</body>
+</html>
